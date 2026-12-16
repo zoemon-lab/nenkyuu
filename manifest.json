@@ -1,0 +1,27 @@
+{
+  "name": "ネンキュウ｜年休の残り日数と取得計画",
+  "short_name": "ネンキュウ",
+  "description": "年休の残りを日・時間で正しく計算。前の年からの繰り越し分から先に使い、このままだと何日消えるか、来年に何日繰り越せるかを表示します。1時間・半日の取得、夏季休暇や看護などほかの休暇の残りも。祝日と土日をつないで「1日休めば4連休」になる日を",
+  "id": "/nenkyuu/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#0284c7",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

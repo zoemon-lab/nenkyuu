@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; form-action 'none'">
+<title>ネンキュウ｜年休の残りと、消えてしまう日数がわかる。連休のつくり方も提案</title>
+<meta name="description" content="年休の残りを日・時間で正しく計算。前の年からの繰り越し分から先に使い、このままだと何日消えるか、来年に何日繰り越せるかを表示します。1時間・半日の取得、夏季休暇や看護などほかの休暇の残りも。祝日と土日をつないで「1日休めば4連休」になる日を、授業のない時期を優先して提案。取得計画の印刷、CSVも。">
+<meta name="theme-color" content="#0284c7">
+<meta property="og:title" content="ネンキュウ｜年休の残りと、消えてしまう日数がわかる。連休のつくり方も提案">
+<meta property="og:type" content="website">
+<meta property="og:description" content="年休の残りを日・時間で正しく計算。前の年からの繰り越し分から先に使い、このままだと何日消えるか、来年に何日繰り越せるかを表示します。1時間・半日の取得、夏季休暇や看護などほかの休暇の残りも。祝日と土日をつないで「1日休めば4連休」になる日を、授業のない時期を優先して提案。取得計画の印刷、CSVも。">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ネンキュウ">
+<style id="pagecss">@page{size:A4 portrait;margin:10mm}</style>
+<style>
+:root{--a:#0284c7}
+:root{
+  --bg:#f4f6f8; --card:#fff; --text:#1f2a30; --muted:#67757d; --line:#e0e6ea; --line2:#bccad2;
+  --a3:color-mix(in srgb,var(--a) 13%,#fff); --a2:color-mix(in srgb,var(--a) 78%,#000);
+  --r:#e0453a; --b:#2f6fd6; --o:#f08a24; --g:#22a06b;
+  --shadow:0 6px 24px rgba(20,40,60,.08); --rad:18px;
+  --font:ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Sans","Zen Maru Gothic","Yu Gothic UI","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1417;--card:#181f23;--text:#e5ecef;--muted:#98a6ad;--line:#2a3439;--line2:#45535a;
+    --a3:color-mix(in srgb,var(--a) 22%,#181f23);--a2:color-mix(in srgb,var(--a) 60%,#fff);--shadow:0 6px 24px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hide{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:10px 14px calc(60px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;cursor:pointer}
+.logo .ic{width:40px;height:40px;border-radius:12px;background:var(--a);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900;flex:none;font-family:"Hiragino Sans",sans-serif}
+.logo small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav.tabs{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px}
+nav.tabs button{flex:none;padding:9px 15px;border-radius:999px;font-weight:800;background:var(--card);border:2px solid var(--line);color:var(--muted)}
+nav.tabs button.on{background:var(--a);border-color:var(--a);color:#fff}
+.card{background:var(--card);border-radius:var(--rad);box-shadow:var(--shadow);padding:16px 18px;margin:0 0 14px;border:1px solid var(--line)}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.card h2 .sub{font-size:12.5px;color:var(--muted);font-weight:700}
+.card h2 .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.card h3{font-size:15px;margin:14px 0 6px}
+.muted{color:var(--muted)}.small{font-size:13px}.b{font-weight:800}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lbl{font-weight:800;font-size:13.5px;margin:14px 0 6px}
+.lbl:first-child{margin-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:999px;font-weight:800;background:var(--a3);color:var(--a2);white-space:nowrap;transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn.main{background:var(--a);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--a) 30%,transparent)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--text)}
+.btn.sm{padding:6px 12px;font-size:13.5px}
+.btn.warn{background:var(--r);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:var(--bg);font-size:14px;font-weight:800;border:2px solid var(--line);white-space:nowrap}
+.chip.on{background:var(--a);border-color:var(--a);color:#fff}
+.chip.sm{padding:3px 9px;font-size:12.5px}
+.seg{display:inline-flex;background:var(--bg);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap;border:1px solid var(--line)}
+.seg button{padding:6px 11px;border-radius:9px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--a2);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.inp{border:2px solid var(--line);border-radius:11px;padding:7px 10px;background:var(--card);min-width:0}
+.inp:focus{outline:none;border-color:var(--a)}
+.w100{width:100%}.w4{width:4.5em}.w6{width:6.5em}.w9{width:9.5em}.w12{width:13em}.w16{width:17em}
+input[type=date].inp{width:10.2em;padding:6px 6px}
+input[type=time].inp{width:7em;padding:6px 6px}
+textarea.inp{width:100%;min-height:110px;resize:vertical;line-height:1.6}
+.fld{display:block;margin:0 0 10px}
+.fld>span{display:block;font-weight:800;font-size:13px;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.ck{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.ck input[type=checkbox],.ck input[type=radio]{width:18px;height:18px;accent-color:var(--a)}
+.xbtn{width:30px;height:30px;border-radius:50%;color:var(--muted);font-weight:900;flex:none}
+.xbtn:hover{background:#ffe3e7;color:var(--r)}
+.note{background:var(--a3);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+.warnbox{background:#fff3e0;color:#8a4b00;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+@media (prefers-color-scheme:dark){.warnbox{background:#3a2a12;color:#ffcf8a}}
+.badge{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.badge.on{background:var(--a3);color:var(--a2);border-color:transparent}
+.tblw{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.t th,.t td{border:1px solid var(--line);padding:5px 8px;font-size:14px;vertical-align:middle}
+.t th{background:var(--bg);font-size:13px;text-align:left}
+.t td.n,.t th.n{text-align:center}
+.t input.inp{padding:4px 6px;border-radius:8px}
+.empty{padding:28px 10px;text-align:center;color:var(--muted);font-weight:700}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}
+.stat>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:800}
+footer{margin-top:20px;text-align:center}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,20,30,.45)}
+.dlg-h{padding:14px 18px;font-weight:900;font-size:17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.dlg-b{padding:14px 18px;max-height:70vh;overflow:auto}
+.dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:#1f2a30;color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;transition:transform .25s;z-index:99;display:flex;gap:10px;align-items:center;max-width:92vw}
+#toast.on{transform:translate(-50%,0)}
+#toast button{color:#9ee7ff;font-weight:900}
+#print{display:none}
+@media print{
+  body{background:#fff}
+  .wrap,dialog,#toast{display:none!important}
+  #print{display:block;color:#000;font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
+}
+@media (max-width:560px){.card{padding:14px 12px}.logo{font-size:19px}}
+
+/* ===== このアプリ ===== */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.cal>*{border-radius:8px;min-height:54px;padding:3px 4px;font-size:12px;text-align:left;border:1px solid var(--line);background:var(--card);overflow:hidden;line-height:1.25}
+.cal .h{min-height:0;border:0;text-align:center;font-weight:800;background:none}.cal .x{border:0;background:none}.cal .hol{background:color-mix(in srgb,#dc2626 9%,var(--card))}.cal .v{box-shadow:inset 0 0 0 1px #86efac}.cal .td{outline:2.5px solid var(--a)}
+.cal u{display:block;text-decoration:none;border-radius:5px;background:var(--a);color:#fff;font-weight:800;font-size:11px;padding:0 4px;margin-top:2px;white-space:nowrap;overflow:hidden}.cal u.pl{background:none;color:var(--a2);border:1.5px dashed var(--a)}
+.big{font-size:40px;font-weight:900;line-height:1.1}.mt{height:22px;border-radius:11px;background:var(--bg);display:flex;overflow:hidden;border:1px solid var(--line)}.mt i{height:100%}
+.sg{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px}.days{display:flex;gap:3px;flex-wrap:wrap;margin-top:6px}.days span{border-radius:7px;padding:2px 6px;font-size:12.5px;font-weight:800;background:color-mix(in srgb,#dc2626 12%,var(--card))}.days .l{background:var(--a);color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" id="logo"><div class="ic">休</div><div>ネンキュウ<small>年休の残り日数と取得計画</small></div></div>
+    <div class="hdr-r" id="hdrR"></div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="main"></main>
+  <footer class="small muted">データはこの端末（ブラウザ）の中だけに保存され、どこにも送信されません。ときどき「バックアップ」から書き出しを。</footer>
+</div>
+<div id="print"></div>
+<dialog id="dlg"></dialog>
+<div id="toast"><span id="toastMsg"></span><button id="toastBtn" class="hide"></button></div>
+<script>
+'use strict';
+/* ===== 共通の道具（_app-shell/base.js から入れたもの） ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const pad2=n=>String(n).padStart(2,'0');
+const WD='日月火水木金土';
+const ymd=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const parseD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const jpD=s=>{if(!s)return '';const d=parseD(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+let toastT;
+function toast(msg,btn,fn){const t=$('#toast');$('#toastMsg').textContent=msg;const b=$('#toastBtn');
+  if(btn){b.textContent=btn;b.classList.remove('hide');b.onclick=()=>{t.classList.remove('on');fn&&fn()}}else b.classList.add('hide');
+  t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),btn?6000:2200)}
+function download(name,text,type='application/json'){const blob=text instanceof Blob?text:new Blob([text],{type:type+';charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function csvCell(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function downloadCSV(name,rows){download(name,'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv')}
+function pickFile(accept){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept||'';
+  i.onchange=()=>{const f=i.files[0];if(!f)return res(null);const r=new FileReader();r.onload=()=>res({name:f.name,text:r.result});r.readAsText(f)};i.click()})}
+/* ダイアログ：html を出して、ボタンの data-v を返す */
+function dialogOpen(title,body,buttons=[['閉じる','ghost','close']],onOpen){
+  return new Promise(res=>{const d=$('#dlg');
+    d.innerHTML=`<div class="dlg-h">${title}</div><div class="dlg-b">${body}</div><div class="dlg-f">${buttons.map(([t,c,v])=>`<button class="btn ${c}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    d.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.parentElement.classList.contains('dlg-f')){const bi=[...b.parentElement.children].indexOf(b);const v=buttons[bi]&&buttons[bi][2]!==undefined?buttons[bi][2]:b.dataset.v;const data={};$$('[name]',d).forEach(el=>data[el.name]=el.type==='checkbox'?el.checked:el.value);d.close();res({v,data})}};
+    d.oncancel=()=>res({v:'close',data:{}});
+    d.showModal();onOpen&&onOpen(d)})}
+async function confirmBox(msg,ok='OK',cls='main'){const r=await dialogOpen('確認',`<div style="white-space:pre-wrap;font-weight:700">${esc(msg)}</div>`,[['やめる','ghost','no'],[ok,cls,'yes']]);return r.v==='yes'}
+/* 印刷：#print に html を入れて印刷 */
+function printHTML(html,page='A4 portrait',margin='10mm'){
+  $('#print').innerHTML=html;let st=$('#pagecss');if(!st){st=document.createElement('style');st.id='pagecss';document.head.appendChild(st)}
+  st.textContent=`@page{size:${page};margin:${margin}}`;setTimeout(()=>window.print(),80)}
+/* 名簿の貼り付けを1行1人に（番号・タブ・カンマ区切りでもOK） */
+function parseRoster(text){return String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{
+  const cells=l.split(/\t|,|，/).map(s=>s.trim()).filter(Boolean);let no='',name=cells[0]||'';
+  if(cells.length>=2&&/^\d+$/.test(cells[0])){no=cells[0];name=cells[1]}else{const m=l.match(/^(\d+)[\s.．、:：]+(.+)$/);if(m){no=m[1];name=m[2].trim()}}
+  return {no:no||String(i+1),name}}).filter(r=>r.name)}
+function registerSW(){if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* バックアップ（このアプリのデータだけを書き出し・読みこみ） */
+(function(){const ft=document.querySelector('footer');if(!ft||ft.querySelector('.bk-btn'))return;
+const seg=location.pathname.split('/').filter(s=>s&&!/\.html?$/.test(s));const slug=decodeURIComponent(seg[seg.length-1]||'app');
+const mine=k=>k===slug||k.startsWith(slug+'.')||k.startsWith(slug+'-')||k.startsWith(slug+'_');
+const b=document.createElement('button');b.className='btn sm ghost bk-btn';b.textContent='💾 バックアップ';b.style.marginLeft='6px';ft.appendChild(b);
+b.onclick=async()=>{const keys=Object.keys(localStorage).filter(mine);const r=await dialogOpen('バックアップ',`<p>この端末に保存されている「${esc(document.title.split('｜')[0])}」のデータを、ファイルに書き出したり、書き出したファイルからもどしたりできます。</p><p class="small muted">いま保存されているデータ：${keys.length}件。写真など一部のアプリの画像は入りません。</p>`,[['とじる','ghost',0],['ファイルからもどす','',2],['書き出す','main',1]]);
+ if(r.v===1){const data={};keys.forEach(k=>data[k]=localStorage.getItem(k));const d=new Date();download(`${slug}_バックアップ_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`,JSON.stringify({app:slug,at:d.toISOString(),data}))}
+ if(r.v===2){const f=await pickFile('.json,application/json');if(!f)return;let o;try{o=JSON.parse(f.text)}catch(e){toast('読みこめないファイルです');return}if(!o||!o.data||(o.app&&o.app!==slug)){toast('このアプリのバックアップではありません');return}if(!await confirmBox('いまのデータをバックアップの内容に置きかえます。よろしいですか？','もどす'))return;Object.keys(localStorage).filter(mine).forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>{if(mine(k))localStorage.setItem(k,v)});location.reload()}}})();
+
+
+/*ZM ぞえもんのマーク*/(function(){if(document.querySelector('.zm-badge,.zm-foot'))return;const I='data:image/webp;base64,UklGRk4MAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSJ4CAAABCjm2bauN9P+33NwTYO5hVNjcMfMIymMpmEGl1SF3zswQFWVclVn6WgtM0m0I73svIhxIkho3uxBURJJzh0Mv4KgMiXekHTgzPv3gw8JmXtAWPjyYHj9zICHpLbhG2RKSh65NPl9J84G0lee8dsiRQRuDV0ce7TxZz0tmKSOrIDOjlNQnnaOObPlGRolj+9LsRi6SdrMoQ5CZmohszF5qOyb1D1rknntvSk+/+4a7q3S80T2ONW/jg2vf/Va+GVFGJi0T+Xa37YKv13vueTlfaiJN5Pm5Gp1e3cGZ3lGdAz1Y1zUDeXUuzyg1k5Q5dQy1TNs9UXilAZrIxG5qDXrqRR9vA84XNrIkHJvLu9IYVeaMyYh6dbPftGZmbepI0uL1tNRmxeh0hPGNNGZ5w2S0G0MPlVcqCiBXnA6pY1ulIsiWDSWBJ5byQiFElnSIL7iXXa+K3UBoogx+sG8q7woMVTjQpbxcKpJwgHjuW4pEArm0z7O/nemdhDNH+xrl6VgomFD7iA873uQZGiimwffau1Ufmutuj/Hc+ztmeGD8rZ5Ve6+0iEarxm//WFpE83G7r9gLeaGQIlqawPvRMGHUwiM8vJVHTFC2DruQsFOdjTlZmXg+Q4aS7uCGRFRQ9KDjtepq1MXmOCFdXKgYk+fYN5bsX5aIC4ruP5MKNO1MR6DFRKfRMf0AHQ8+5EQGxRbRYZvoMPnvJ/4U/I3wv9f4v0v4v6v4/wv4/2v4/8v4cQV8XPQHxHX4cSl+XI2fF+DnNfB5GX5eiZ4X/wF5PX5dAr6ugl8Xgq9rwdfl8OuK8HVR+Loufl0avq4O3xeA72vA92Xg+0rwfTH4vh58XxK+rwrfF4bva6P35eHPFaCfi4A/14F+LuVPPlcDfy6IVlA4IIoJAAAwJgCdASpgAGAAPmEkj0UkIiEZyjUkQAYEs4BncmxsolgDeEsAv+wDwd71/N3DKxr9bOpf3Xvn8Ah3faBd5u+1/1fQ/65eaj6W/6LwmfvH+69gT+hf3f/o/dH8sGix6n/7/uF/zP+t/8P1uOpL/XFp7+BBE5n9PeAYmIH4LZCtKE199dUD1yODZb9PhS3Qd0HYRjATogY/eZCvX3sWRoaGq1mAJqbjo2zR93KRo7rof4QJeVwypsmbO0Dg1nDlDwtwgOXWmH7ZOaeDsrJC6zgTfr1j/Er3x3UvxGMcVYFPYQBGpeFs9lroQ8pJur/1ZUBRA4tzNAPex3ISav7SwnWUGzYrfj1uYbmeJi5dArSdZA8T5Egp4l0RkNqkp8WhOAPWhsSYejDwLhmxc6AEDBvt3jIkoxcO6umLwAD+/8MKaP/mId36NBGjkcTxJYe8V6tJknlKV4+WZB5ZgagF/0kSqKyWnAVWySb0B18t8nz2wvhvpU9MJJls6gLWxzzihVh11Ar36YC+LpOpRScMttF+D0IVBSrVsFJrutM9+fN+wYeUHf8I+CuGyK28CgskeHZMVvY+6+fcA7JGjmFYofuLd2dq0747lQc64WYnIhVQj63sQRGUUqwtf4FRMkEPsfgieXObpvJTQ9ofpmsxRxGqeotkQV+Dp69pW+fhWnxvqsbo54isQFnS4mgwnXNp3BN7W6MZQ+bU0Txli7JuAqAKfAXDEolxXgFmQPO3aNTpUglAmaEXg2wXror+9+to+QFyqE27oCX3dWELMoPzIHz1bl4HVA3z/EOHNo//EpAHTbs8QpSMy7ZlExUBAquxLypK1jzUyvkZ7Fm6s5gZIzZYMLKvzBtx1Rgx0we110ZF3WL8RSxmWf+Dt9QPB5GVNOx57KXdL671tVpD8WZ6igu2/+xMxqbb0pqN6gpKESFLHMc/79V+EXDMSdf+XwMOeo1Ije+4Ve2R7jl547/+mhy7sFKFH55wXOz58uBoce47OT23ldLJK6d5hucZPtBHk1U0tko8L+UoCVvQSfvcc3zHLlfDyldciqNM1Kazjxfje9rNrgI13MAJOVZPzE4KGSD8UabSXRT/TJZzFNN8+K5GVf/s4cMbFhZr21FO3IbKyeAZhUrmK1Y25VdW+bicacjaBZ+yDjZl/zNnun6jF6Zlpw2zYPsq5ATOj0FNlAHIGbsEU8SWLiFxfdPp7jlKKMfbbGydBK+u/vTcT+AlvaLdTrjcIoz29ViTis3o8WQfFdtJvPA3TRTy0PTcG2aNWV/vjn8AvSKuM75MwrFtP0f8U/oiXSWq44GzQwf6BzU8O3A4XMOGxQJlrJXtzHMzWVpt0FBH4FlFoWgBz99uUxS7kdm3x8ZaGWBwI0II8HOMTSIlZLm4oQN8x3EgvZbgxsOeTZF0aj5d3/0XEwQHo3s5DDFkw/qD2JodGocQAbIiaVAu8PhH1Z6kewu0fDinxHP8RMEv+q6iHNNT8ktYzC+0WdtInsibdDvVTcmSlgdmGvUa1624wDr0lnngYkedJ7ImaRqVjleeb+oJK/YwLT5CNrvNyMyKuWmlOEfKgI9iriuNpclVPYhocaf60hfW+hbjZDPl9QU1gECeyGxrw3EYdRIo4GQFG5irBywEu0IrZO0Zh35hAgue7o/Zt6yJr62NqV/jgi7mLA40SId9kTixsqJAgVJ35l0Jrc1bcZiI6JgJpXmSDWu0ntK0ZYq0qP5z8UFgP8GFEQfViXdL8dWbfpldOR08TQBKobxMRbmZZeUpdbmZusxu4idAnZksosmMaE1avSx0EDvYXS594MDS6bDPTO2EaIgraF1FA0dbYgtXUxV1YKJ03Ffp2V0p+EW7Ium/ePxp+3+bDoMbuSXZhlCN/3hmeKpIqsxvuSTPcALlMBNWER06ahExhrk++QtmiLklvb6f3OMiJUWEtjDNoG/FKgN2N4UFrlgMW4FkONWRsKweMyYyAm+ryEGev33GulID+X3VG0aNnkn8nYrxT/niu3vfB6lfXmbm1/dvuNkmf+G0N6UVo4GxM1NZpV6bduyXo1IAbkk4Nb0SC02HfPj7dWWOkVBBHfVY/8XBwDA+qaW24odHkTCGo0d/wgR+X1Ud5t9+b3NjP0bL9ExWwFXSx0bC+5pS220Jflh8OR0W0Iu7ns2UB3pkDopwfLNWFThcXEDmFwHUdxRJWYk/aIAvQMV3Hbc0cA2YI7OnViYMV/IcPijGtqG8NrWHsb1Qx2GH5xvSeIs73BqtOmq0ux/EWvkPwOC1jdQo/DxnOkDiYbLA8egF2+NvbvjekdGwQS0sPie8GQILCyBJ9g0AYHevTn8nvDzhwXg6ZNYWpFxAix+B+yXENJAN6VrdIqa8iWf0A/M5W78x1fFyhd0Crr5fJPY++ZHoULVCIMA3fqxWIC8qJMHzz26r3bpJISUxmg/X9eHYrhq5KvrM6RKehwSmSKc3h1eKtn1qffyd3uKFtFyQJhYx0UxrTjUnEAILmiLU+o04B6Ub+1tnGcyvSbkO3WOGTYHiOE3rak4nF77Ztvk803Dtff0Ii8XPmeF0/DattmMnP2j33NeOGs291W13OgpF+aFJqZW0Zcm5o1F6fHMuXjgMGdp56xD7Zm1Sstbr063pSC0S98rQr/j0a/KLK5Xl6q23soct7EOQ58wJut6mxKg9G/lsZ0zNE3aBl3gJiFO+FVH8oePoahfxuq2AcLH1XfRv+wxzQViJOxbHt7tDBC3hBr2pO2BeS+5j6p8ZQoD5jt6xSc2fg3DQHu4dpI+buIClflrJQufFJ/+fEJ+6nxyYAAWhr3SedwqbjGOtAVB/emj8px4OP3P5Q1d/v1RN+auYE12FeJf2reuc+OQm9ujWA7JPhXU9xNTA4gPKu5wM4cNBH8YhwJWNslMN5Cc6rqS8aPLCpfEeTG3J6xJn/zCntDPGLVjuDHWiJzkYDqPOGL6Jvnv6tbSiqq4QtOzZBJ9nmzfTLWmiG3V38a/qNn/cwg4LRit/1yqrQSDGJxwZ5OFmxSuS35Je0W0rl17M9J3I3IDLTDTdKTjgHsqwnPrE0Ji/VQ5eYDk7pCDO9U9XjgA3gWL4GOw4L9ajf258u4LyYAE+3FEa7TRkrraUQMF9Xg2lqrSvCe/J3Udn/P7qB2I2ojf7Rng2B7RInC84vHYO8NWkD7gs/30ClxPfk9jI+Vu8u5VEGK18F0qvzpsDVCE+bSkRj/5eLW3AyBVY2iCf+IeAMsu95zkqYK55T3zamAA=';const st=document.createElement('style');st.textContent='.zm-badge{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 2px;border:1px solid #e7e5e4;border-radius:999px;background:#fff;color:#57534e;font-size:12px;font-weight:700;white-space:nowrap;line-height:1}.zm-badge img{width:28px;height:28px;border-radius:50%;border:1px solid #d6d3d1;display:block}.zm-foot{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#78716c}.zm-foot img{width:22px;height:22px;border-radius:50%;border:1px solid #d6d3d1;display:block}.zm-badge,.zm-foot a{text-decoration:none!important;cursor:pointer}.zm-badge{color:#57534e!important}.zm-foot a{display:inline-flex;align-items:center;gap:6px;color:inherit!important;padding:6px 8px}.zm-badge:focus-visible,.zm-foot a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}@media print{.zm-badge,.zm-foot{display:none!important}}';document.head.appendChild(st);const h=document.querySelector('header.top');if(h){const b=document.createElement('a');b.className='zm-badge';b.href='https://www.instagram.com/zoemon123/';b.target='_blank';b.rel='noopener noreferrer';b.title='ぞえもんのInstagramをひらく';b.innerHTML='<img src="'+I+'" alt="ぞえもん">ぞえもん';h.appendChild(b)}const f=document.querySelector('footer');if(f){const d=document.createElement('div');d.className='zm-foot';d.innerHTML='<a href="https://www.instagram.com/zoemon123/" target="_blank" rel="noopener noreferrer" title="ぞえもんのInstagramをひらく"><img src="'+I+'" alt=""><span>ぞえもんの先生アプリ　© 2026 zoemon-lab</span></a>';f.appendChild(d)}})();/*/ZM*/
+
+/* ===== このアプリ ===== */
+/* ===== 共通：画面の小道具（appStart・data-b のつなぎこみ・data-act） ===== */
+const APP={o:null,pd:false,pend:false,on:false};let S={};
+const addD=(k,n)=>{const d=parseD(k);d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date());
+const t5=s=>{const m=String(s||'').match(/^(\d{1,2}):(\d{2})/);return m?pad2(+m[1])+':'+m[2]:''};
+const tmin=s=>{const m=String(s||'').match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null};
+const seg1=(o,k)=>o==null?undefined:k[0]==='#'?o.find(x=>x.id===k.slice(1)):o[k];
+function getP(p){return p.split('.').reduce(seg1,S)}
+function setP(p,v){const a=p.split('.');const k=a.pop();const o=a.reduce(seg1,S);if(o)o[k]=v}
+function save(){try{const t=JSON.stringify(S);if(APP.o.write)APP.o.write(t);else localStorage.setItem(APP.o.key,t)}catch(e){toast('保存できませんでした（端末の空きが足りないかもしれません）')}}
+const F=(lab,html)=>`<label class="fld"><span>${lab}</span>${html}</label>`;
+const I=(p,o={})=>`<input class="inp ${o.c??(o.t==='date'||o.t==='time'?'':'w100')}" type="${o.t||'text'}" data-b="${p}" ${o.r?'data-r="1"':''} value="${esc(o.t==='time'?t5(getP(p)):getP(p)??'')}" ${o.ph?`placeholder="${esc(o.ph)}"`:''} ${o.x||''}>`;
+const TA=(p,o={})=>`<textarea class="inp" data-b="${p}" ${o.r?'data-r="1"':''} style="min-height:${o.h||70}px" ${o.ph?`placeholder="${esc(o.ph)}"`:''}>${esc(getP(p)??'')}</textarea>`;
+const OPT=(L,v)=>L.map(x=>{const [a,b]=Array.isArray(x)?x:[x,x];return `<option value="${esc(a)}" ${String(a)===String(v??'')?'selected':''}>${esc(b)}</option>`}).join('');
+const SEL=(p,L,o={})=>`<select class="inp ${o.c||''}" data-b="${p}" ${o.n?'data-n="1"':''} ${o.r===0?'':'data-r="1"'} ${o.x||''}>${OPT(L,getP(p))}</select>`;
+const CK=(p,lab,o={})=>`<label class="ck"><input type="checkbox" data-b="${p}" ${o.r===0?'':'data-r="1"'} ${getP(p)?'checked':''}>${lab}</label>`;
+const SEG=(p,L)=>`<div class="seg">${L.map(x=>{const [a,b]=Array.isArray(x)?x:[x,x];const on=String(getP(p)??'')===String(a);return `<button data-set="${p}" data-val="${esc(a)}" class="${on?'on':''}" aria-pressed="${on}">${esc(b)}</button>`}).join('')}</div>`;
+const B=(act,lab,c='')=>`<button class="btn ${c}" data-act="${esc(act)}">${lab}</button>`;
+const X=(act,l='消す')=>`<button class="xbtn" data-act="${esc(act)}" aria-label="${l}">×</button>`;
+function render(){const o=APP.o;const ae=document.activeElement;const fk=ae&&ae!==document.body&&(ae.dataset?.b||ae.id);const ss=ae?.tagName==='TEXTAREA'||ae?.type==='text'||ae?.type==='search'?ae.selectionStart:null;
+ $('#tabs').innerHTML=(o.tabs||[]).map(([k,n])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('');
+ $('#main').innerHTML=(o.views[S.tab]||Object.values(o.views)[0])();
+ if(fk){const e=$$('[data-b]',$('#main')).find(x=>x.dataset.b===fk)||document.getElementById(fk);if(e&&e!==document.activeElement){e.focus({preventScroll:true});if(ss!=null)try{e.setSelectionRange(ss,ss)}catch(x){}}}
+ o.after?.()}
+/* 入力のあとの書きなおしは、ボタンを押している途中なら離すまで待つ（押したボタンが消えないように） */
+function later(){APP.pend=true;setTimeout(()=>{if(!APP.pd&&APP.pend){APP.pend=false;render()}},0)}
+function appStart(o){APP.o=o;S=o.def();try{const j=JSON.parse((o.raw!==undefined?o.raw:localStorage.getItem(o.key))||'null');if(j&&j.v===S.v)S={...S,...j}}catch(e){}
+ o.init?.();
+ if(APP.on)return render();APP.on=true;
+ document.addEventListener('pointerdown',()=>{APP.pd=true},true);['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{APP.pd=false;if(APP.pend)setTimeout(()=>{if(APP.pend){APP.pend=false;render()}},20)},true));
+ document.addEventListener('click',e=>{const t=e.target;let el;
+  if(el=t.closest('[data-tab]')){S.tab=el.dataset.tab;save();render();scrollTo(0,0);return}
+  if(el=t.closest('[data-set]')){const cur=getP(el.dataset.set);setP(el.dataset.set,typeof cur==='number'?+el.dataset.val:el.dataset.val);APP.o.chg?.(el.dataset.set,el.dataset.val);save();render();return}
+  if((el=t.closest('[data-act]'))&&!el.disabled){const a=el.dataset.act.split(':');const f=APP.o.act[a[0]];if(f)f(...a.slice(1),el)}});
+ document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.b){let v=t.type==='checkbox'?t.checked:t.value;if(t.type==='number'||t.type==='range'||t.dataset.n)v=v===''?'':+v;setP(t.dataset.b,v);APP.o.chg?.(t.dataset.b,v);save();if(t.dataset.r)later()}else APP.o.change?.(t,e)});
+ document.addEventListener('input',e=>APP.o.input?.(e.target,e));
+ $('#logo').onclick=()=>{S.tab=(o.tabs&&o.tabs[0]||[])[0]||S.tab;render()};
+ render();registerSW()}
+
+/* ===== 共通：祝日（振替休日・国民の休日つき） ===== */
+const nthMon=(y,m,n)=>{const f=new Date(y,m-1,1).getDay();return 1+((8-f)%7)+(n-1)*7};
+const HC={};function holidays(y){if(HC[y])return HC[y];const H={};const add=(m,d,n)=>H[`${y}-${pad2(m)}-${pad2(d)}`]=n;add(1,1,'元日');add(1,nthMon(y,1,2),'成人の日');add(2,11,'建国記念の日');add(2,23,'天皇誕生日');add(3,Math.floor(20.8431+0.242194*(y-1980)-Math.floor((y-1980)/4)),'春分の日');add(4,29,'昭和の日');add(5,3,'憲法記念日');add(5,4,'みどりの日');add(5,5,'こどもの日');add(7,nthMon(y,7,3),'海の日');add(8,11,'山の日');add(9,nthMon(y,9,3),'敬老の日');add(9,Math.floor(23.2488+0.242194*(y-1980)-Math.floor((y-1980)/4)),'秋分の日');add(10,nthMon(y,10,2),'スポーツの日');add(11,3,'文化の日');add(11,23,'勤労感謝の日');
+ Object.keys(H).sort().forEach(k=>{const d=parseD(k);if(d.getDay()===0){const x=new Date(d);do{x.setDate(x.getDate()+1)}while(H[ymd(x)]);H[ymd(x)]='振替休日'}});
+ Object.keys(H).forEach(k=>{if(H[k]==='振替休日')return;const d=parseD(k);d.setDate(d.getDate()+2);const k2=ymd(d);if(H[k2]&&H[k2]!=='振替休日'){const mid=new Date(parseD(k));mid.setDate(mid.getDate()+1);const km=ymd(mid);if(!H[km]&&mid.getDay()!==0)H[km]='国民の休日'}});return HC[y]=H}
+const holName=k=>holidays(+k.slice(0,4))[k]||'';
+const isOff=k=>{const w=parseD(k).getDay();return w===0||w===6||!!holName(k)};
+
+const Y0=()=>new Date().getFullYear();
+const def=()=>({v:1,tab:'now',cyc:'cal',year:Y0(),grant:20,carry:10,carryH:0,hpd:8,max:20,goal:12,recs:[],kinds:[{id:'k1',n:'夏季休暇',d:5},{id:'k2',n:'子の看護等',d:5}],vac:[],ym:today().slice(0,7),sgN:2,sgV:true,ny:true,init:false});
+/* 休みの日：土日・祝日・年末年始（12/29〜1/3） */
+const off=k=>isOff(k)||(S.ny&&(k.slice(5)>='12-29'||k.slice(5)<='01-03'));
+/* 期間：cal＝1〜12月、fy＝4〜3月、sep＝9〜8月 */
+const CYC={cal:[1,'1月〜12月'],fy:[4,'4月〜3月'],sep:[9,'9月〜8月']};
+const range=()=>{const m=CYC[S.cyc][0];const a=`${S.year}-${pad2(m)}-01`;return [a,ymd(new Date(S.year+1,m-1,0))]};
+const H=()=>Math.max(1,+S.hpd||8);
+const hOf=r=>r.u==='d'?H():r.u==='h2'?H()/2:+r.h||0;
+const inR=r=>{const [a,b]=range();return r.d>=a&&r.d<=b};
+const fmt=h=>{const s=h<0?'−':'';h=Math.abs(Math.round(h*100)/100);const d=Math.floor(h/H()+1e-9);const r=Math.round((h-d*H())*100)/100;return s+(d||!r?`${d}日`:'')+(r?`${r}時間`:'')};
+function calc(plan){const R=S.recs.filter(r=>r.k==='n'&&inR(r)&&(plan||!r.p));const used=sum(R.map(hOf));const car=(+S.carry||0)*H()+(+S.carryH||0),gr=(+S.grant||0)*H();const left=car+gr-used;const thisLeft=Math.max(0,Math.min(left,gr));const next=Math.min((+S.max||0)*H(),thisLeft);return {used,car,gr,tot:car+gr,left,next,lost:Math.max(0,left-next)}}
+const kn=id=>id==='n'?'年休':S.kinds.find(k=>k.id===id)?.n||'(消した休暇)';
+const isVac=k=>S.vac.some(v=>v.a&&v.b&&k>=v.a&&k<=v.b);
+const full=k=>S.recs.filter(r=>r.d===k&&r.u==='d').length>0;
+/* 連休さがし：休みでない日を n 日以内でうめて、4日以上つながる所 */
+function suggest(){const [a,b]=range();const s=today()>a?addD(today(),1):a;const D=[];for(let k=addD(s,-6);k<=addD(b,6);k=addD(k,1))D.push({k,off:off(k)||full(k)});const out=[];
+ for(let i=0;i<D.length;i++){if(i&&D[i-1].off)continue;let use=[];let best=null;for(let j=i;j<D.length&&j-i<16;j++){if(!D[j].off){if(use.length>=S.sgN||D[j].k<s||D[j].k>b)break;use.push(D[j].k)}const nx=D[j+1];if(use.length&&(!nx||!nx.off)){const len=j-i+1;if(!best||len-use.length*1.5>best.len-best.use.length*1.5)best={a:D[i].k,b:D[j].k,len,use:use.slice()}}}
+  if(best&&best.len>=4&&best.len-best.use.length>=2)out.push(best)}
+ const seen=new Set();return out.map(x=>({...x,v:x.use.every(isVac),sc:x.len-x.use.length*1.6+(x.use.every(isVac)?3:0)})).sort((p,q)=>q.sc-p.sc||(p.a<q.a?-1:1)).filter(x=>{if(S.sgV&&S.vac.some(v=>v.a&&v.b)&&!x.v)return false;const key=x.use.join();if(seen.has(key)||x.use.some(u=>seen.has(u)))return false;seen.add(key);x.use.forEach(u=>seen.add(u));return true}).slice(0,8).sort((p,q)=>p.a<q.a?-1:1)}
+function meter(c,cp){const t=Math.max(1,c.tot);const pl=cp.used-c.used;return `<div class="mt" role="img" aria-label="使った ${fmt(c.used)}、予定 ${fmt(pl)}、残り ${fmt(cp.left)}"><i style="width:${c.used/t*100}%;background:var(--a)"></i><i style="width:${pl/t*100}%;background:color-mix(in srgb,var(--a) 45%,#fff)"></i></div><div class="row small" style="margin-top:4px"><span>■ 使った ${fmt(c.used)}</span><span style="opacity:.75">■ 予定 ${fmt(pl)}</span><span style="margin-left:auto">ぜんぶで ${fmt(c.tot)}（繰り越し ${fmt(c.car)}＋今年 ${fmt(c.gr)}）</span></div>`}
+const recRow=r=>`<tr><td>${jpD(r.d)}</td><td>${esc(kn(r.k))}</td><td>${r.u==='d'?'1日':r.u==='h2'?'半日':r.h+'時間'}</td><td>${r.p?`<button class="btn sm" data-act="took:${r.id}">予定 → とった</button>`:'とった'}</td><td class="small">${esc(r.m||'')}</td><td>${X('del:'+r.id)}</td></tr>`;
+const VIEWS={
+ now(){const c=calc(false),p=calc(true);const [a,b]=range();const mL=Math.max(0,(parseD(b)-new Date())/864e5/30.4);const goalH=(+S.goal||0)*H();const need=Math.max(0,goalH-p.used);const up=S.recs.filter(r=>inR(r)).sort((x,y)=>x.d<y.d?1:-1);
+  return `${S.init?'':`<div class="note">はじめに「設定」で、今年もらった日数と、前の年からの繰り越しを入れてください。 ${B('goSet','設定をひらく','sm main')}</div>`}
+  <div class="card"><h2>${S.year}年${S.cyc==='cal'?'':'度'} <span class="sub">${jpD(a)}〜${jpD(b)}</span></h2><div class="row" style="gap:24px;align-items:flex-end"><div><div class="small b muted">いまの残り</div><div class="big" style="color:${c.left<0?'#dc2626':'var(--a2)'}">${fmt(c.left)}</div></div><div><div class="small b muted">予定をぜんぶとると</div><div style="font-size:24px;font-weight:900">${fmt(p.left)}</div></div></div><div style="margin:12px 0">${meter(c,p)}</div>
+  ${p.left<0?'<div class="warnbox">残りをこえて予定が入っています。</div>':p.lost>0?`<div class="warnbox">このままだと <b style="font-size:18px">${fmt(p.lost)}</b> が、${jpD(b)}で消えます。来年へは ${fmt(p.next)} 繰り越せます。</div>`:`<div class="note">消える日はありません。来年へ ${fmt(p.next)} 繰り越せます。</div>`}
+  <p>目標 ${S.goal}日まで ${need?`あと <b>${fmt(need)}</b>${mL>=1?`（1か月に ${(need/H()/mL).toFixed(1)}日のペース）`:''}`:'<b style="color:#16a34a">とどきました 🎉</b>'}</p><div class="row">${B('add','とった・予定を入れる','main')}${B('goSg','連休をさがす')}</div></div>
+  ${S.kinds.length?`<div class="card"><h2>ほかの休暇</h2><div class="stat" style="margin:0">${S.kinds.map(k=>{const u=sum(S.recs.filter(r=>r.k===k.id&&inR(r)).map(hOf));return `<div><b>${fmt((+k.d||0)*H()-u)}</b><span>${esc(k.n)}の残り（${k.d}日のうち）</span></div>`}).join('')}</div></div>`:''}
+  <div class="card"><h2>記録 <span class="r">${B('csv','CSV','sm ghost')}${B('print','計画を印刷','sm ghost')}</span></h2>${up.length?`<div class="tblw"><table class="t"><tr><th>日</th><th>種類</th><th>長さ</th><th></th><th>メモ</th><th></th></tr>${up.map(recRow).join('')}</table></div>`:'<div class="empty">まだありません</div>'}</div>`},
+ cal(){const [y,m]=S.ym.split('-').map(Number);const f=new Date(y,m-1,1).getDay();const n=new Date(y,m,0).getDate();let h=[...WD].map(w=>`<div class="h">${w}</div>`).join('')+'<div class="x"></div>'.repeat(f);for(let i=1;i<=n;i++){const k=`${S.ym}-${pad2(i)}`;h+=`<button class="${off(k)?'hol':''} ${isVac(k)?'v':''} ${k===today()?'td':''}" data-act="add:${k}"><b>${i}</b> <span style="color:#dc2626;font-size:10px">${holName(k)}</span>${S.recs.filter(r=>r.d===k).map(r=>`<u class="${r.p?'pl':''}">${esc(kn(r.k).slice(0,4))}${r.u==='d'?'':r.u==='h2'?' 半':' '+r.h+'h'}</u>`).join('')}</button>`}
+  return `<div class="card"><div class="row"><button class="btn sm ghost" data-act="ym:-1" aria-label="前の月">◀</button><b style="font-size:17px">${y}年${m}月</b><button class="btn sm ghost" data-act="ym:1" aria-label="次の月">▶</button></div><div class="cal" style="margin-top:8px">${h}</div><p class="small muted">日をタップして入れます。点線は予定、緑の枠は授業のない時期です。</p></div>`},
+ sg(){const L=suggest();const p=calc(true);return `<div class="card"><h2>連休のつくり方</h2><div class="row"><span class="b small">使う年休</span>${SEG('sgN',[[1,'1日'],[2,'2日まで'],[3,'3日まで']])}${S.vac.some(v=>v.a&&v.b)?CK('sgV','授業のない時期だけ'):''}</div><p class="small muted">いまの残り（予定をのぞく）：${fmt(p.left)}</p>${L.map(x=>`<div class="sg"><div class="row"><b style="font-size:17px">${x.use.length}日休むと ${x.len}連休</b>${x.v?'<span class="badge on">授業のない時期</span>':''}<span style="margin-left:auto"></span>${B('take:'+x.use.join('|'),'予定に入れる','sm main')}</div><div class="days">${Array.from({length:x.len},(_,i)=>addD(x.a,i)).map(k=>`<span class="${x.use.includes(k)?'l':''}">${+k.slice(5,7)}/${+k.slice(8)}${WD[parseD(k).getDay()]}${x.use.includes(k)?' 休':''}</span>`).join('')}</div></div>`).join('')||'<div class="empty">あてはまる所がありません。日数をふやすか、「授業のない時期だけ」をはずしてみてください。</div>'}</div>
+  <div class="card"><h2>授業のない時期 <span class="sub">長期休業・代休など。入れると優先して提案します</span></h2>${S.vac.map((v,i)=>`<div class="row" style="margin:5px 0">${I(`vac.${i}.n`,{c:'w9',ph:'例：冬休み'})}${I(`vac.${i}.a`,{t:'date',r:1})}〜${I(`vac.${i}.b`,{t:'date',r:1})}${X('delV:'+i)}</div>`).join('')}${B('addV','＋ 時期','sm')}</div>`},
+ set(){return `<div class="card"><h2>年休</h2><div class="grid3">${F('数え方の期間',SEL('cyc',Object.entries(CYC).map(([k,v])=>[k,v[1]])))}${F('年（はじまりの年）',I('year',{t:'number',r:1,x:'min="2000" max="2100"'}))}${F('今年もらった日数',I('grant',{t:'number',r:1,x:'min="0" step="0.5"'}))}${F('前の年からの繰り越し',`<span class="row">${I('carry',{t:'number',c:'w4',r:1,x:'min="0"'})}日 ${I('carryH',{t:'number',c:'w4',r:1,x:'min="0" step="0.25"'})}時間</span>`)}${F('時間でとるとき、何時間で1日？',I('hpd',{t:'number',r:1,x:'min="1" max="12" step="0.25"'}))}${F('来年へ繰り越せる上限（日）',I('max',{t:'number',r:1,x:'min="0"'}))}${F('今年の目標（日）',I('goal',{t:'number',r:1,x:'min="0"'}))}</div><p class="small muted">はじめの値は、公立学校によくある形（1年に20日・繰り越し20日まで・8時間で1日・繰り越し分から先に使う）です。自治体や学校で違うので、規則か事務の先生に確かめて直してください。</p>${CK('ny','年末年始（12/29〜1/3）を休みとして数える')}<div class="row" style="margin-top:8px">${B('okSet','これでよい','main')}${B('nextY','次の年へ進む（残りを繰り越す）','ghost')}</div></div>
+  <div class="card"><h2>ほかの休暇</h2>${S.kinds.map((k,i)=>`<div class="row" style="margin:5px 0">${I(`kinds.${i}.n`,{c:'w12'})}${I(`kinds.${i}.d`,{t:'number',c:'w4',x:'min="0" step="0.5"'})}日${X('delK:'+k.id)}</div>`).join('')}${B('addK','＋ 休暇','sm')}</div><div class="card">${B('demo','例を入れてみる','sm ghost')}</div>`}};
+const ACT={goSet(){S.tab='set';save();render()},goSg(){S.tab='sg';save();render()},okSet(){S.init=true;S.tab='now';save();render()},
+ ym(n){const [y,m]=S.ym.split('-').map(Number);S.ym=ymd(new Date(y,m-1+ +n,1)).slice(0,7);save();render()},
+ async add(k){const d0=typeof k==='string'?k:today();const ex=S.recs.filter(r=>r.d===d0&&typeof k==='string');const {v,data}=await dialogOpen('休みを入れる',`${ex.length?`<div class="note">この日：${ex.map(r=>`${esc(kn(r.k))} ${r.u==='d'?'1日':r.u==='h2'?'半日':r.h+'時間'}${r.p?'（予定）':''}`).join('、')}</div>`:''}<div class="grid2">${F('日',`<input class="inp" type="date" name="d" value="${d0}">`)}${F('つづけて（日数）','<input class="inp w4" type="number" name="n" value="1" min="1" max="40">')}${F('種類',`<select class="inp" name="k">${OPT([['n','年休'],...S.kinds.map(x=>[x.id,x.n])],'n')}</select>`)}${F('長さ',`<span class="row"><select class="inp" name="u" id="u1">${OPT([['d','1日'],['h2','半日'],['h','時間で']],'d')}</select><span id="u2" class="hide"><input class="inp w4" type="number" name="h" value="1" min="0.25" max="${H()}" step="0.25">時間</span></span>`)}</div><label class="ck"><input type="checkbox" name="p" ${d0>today()?'checked':''}>まだ予定</label>${F('メモ（なくてもよい）','<input class="inp w100" name="m">')}<p class="small muted">つづけて入れると、土日と祝日はとばします。</p>`,[['やめる','ghost','close'],['入れる','main','ok']],d=>d.querySelector('#u1').onchange=e=>d.querySelector('#u2').classList.toggle('hide',e.target.value!=='h'));
+  if(v!=='ok'||!data.d)return;let n=Math.max(1,Math.min(40,+data.n||1)),q=data.d,c=0;for(let i=0;c<n&&i<90;i++,q=addD(q,1)){if(n>1&&off(q))continue;S.recs.push({id:uid(),d:q,k:data.k,u:data.u,h:data.u==='h'?Math.max(.25,+data.h||1):0,p:data.p?1:0,m:data.m.trim()});c++}S.ym=data.d.slice(0,7);save();render();const z=calc(true);if(!inR({d:data.d}))toast('いまの期間の外の日です。設定の「年」を確かめてください');else if(z.left<0)toast('残りの日数をこえています')},
+ del(id){const i=S.recs.findIndex(r=>r.id===id);const [r]=S.recs.splice(i,1);save();render();toast('消しました','もどす',()=>{S.recs.push(r);save();render()})},took(id){S.recs.find(r=>r.id===id).p=0;save();render()},
+ take(s){s.split('|').forEach(d=>S.recs.push({id:uid(),d,k:'n',u:'d',h:0,p:1,m:''}));save();render();toast('予定に入れました')},
+ addV(){S.vac.push({n:'',a:'',b:''});save();render()},delV(i){S.vac.splice(+i,1);save();render()},addK(){S.kinds.push({id:uid(),n:'',d:5});save();render()},async delK(id){if(S.recs.some(r=>r.k===id)&&!await confirmBox('この休暇の記録も消えます。よろしいですか？','消す','warn'))return;S.kinds=S.kinds.filter(k=>k.id!==id);S.recs=S.recs.filter(r=>r.k!==id);save();render()},
+ async nextY(){const c=calc(true);if(!await confirmBox(`${S.year+1}年${S.cyc==='cal'?'':'度'}へ進みます。\n繰り越し：${fmt(c.next)}\n消える分：${fmt(c.lost)}\n（いままでの記録は残ります）`,'進む'))return;S.carry=Math.floor(c.next/H()+1e-9);S.carryH=Math.round((c.next-S.carry*H())*100)/100;S.year++;S.tab='now';save();render()},
+ csv(){downloadCSV(`休暇_${S.year}.csv`,[['日付','曜','種類','長さ','時間','予定','メモ'],...S.recs.filter(inR).sort((a,b)=>a.d<b.d?-1:1).map(r=>[r.d,WD[parseD(r.d).getDay()],kn(r.k),r.u==='d'?'1日':r.u==='h2'?'半日':'時間',hOf(r),r.p?'予定':'',r.m])])},
+ print(){const c=calc(false),p=calc(true);const R=S.recs.filter(inR).sort((a,b)=>a.d<b.d?-1:1);if(!R.length)return toast('記録がまだありません');printHTML(`<h2 style="margin:0">休暇の取得計画（${S.year}年${S.cyc==='cal'?'':'度'}）</h2><p>年休：ぜんぶで ${fmt(c.tot)}／使った ${fmt(c.used)}／予定 ${fmt(p.used-c.used)}／残り ${fmt(p.left)}</p><table border="1" cellpadding="4" style="border-collapse:collapse;width:100%;font-size:10.5pt"><tr><th>日</th><th>種類</th><th>長さ</th><th></th><th>メモ</th></tr>${R.map(r=>`<tr><td>${jpD(r.d)}</td><td>${esc(kn(r.k))}</td><td>${r.u==='d'?'1日':r.u==='h2'?'半日':r.h+'時間'}</td><td>${r.p?'予定':'取得'}</td><td>${esc(r.m||'')}</td></tr>`).join('')}</table>`,'A4 portrait','15mm')},
+ demo(){const y=Y0();Object.assign(S,{cyc:'cal',year:y,grant:20,carry:16,carryH:3,hpd:8,max:20,goal:12,init:true});S.vac=[{n:'春休み',a:`${y}-03-25`,b:`${y}-04-05`},{n:'夏休み',a:`${y}-07-21`,b:`${y}-08-31`},{n:'冬休み',a:`${y}-12-24`,b:`${y+1}-01-07`}];const t=today();S.recs=[['02-13','d'],['03-27','d'],['05-01','h',2],['06-12','h2'],['07-24','d'],['08-07','d'],['08-10','d'],['10-09','h',3]].map(([d,u,h])=>({id:uid(),d:`${y}-${d}`,k:'n',u,h:h||0,p:`${y}-${d}`>t?1:0,m:''}));['08-12','08-13','08-14'].forEach(d=>S.recs.push({id:uid(),d:`${y}-${d}`,k:'k1',u:'d',h:0,p:`${y}-${d}`>t?1:0,m:''}));S.tab='now';save();render()}};
+appStart({key:'nenkyuu.v1',def,tabs:[['now','残り・記録'],['cal','カレンダー'],['sg','連休さがし'],['set','設定']],views:VIEWS,act:ACT});
+</script>
+</body>
+</html>

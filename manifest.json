@@ -1,0 +1,27 @@
+{
+  "name": "ネンキュウ｜年休の残り日数と取得計画",
+  "short_name": "ネンキュウ",
+  "description": "年休の残りを日めくりカレンダーで。このままだと何日消えるか、来年に何日繰り越せるかを正しく計算し、「1日休めば4連休」になる日も提案します。",
+  "id": "/nenkyuu/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e9ece2",
+  "theme_color": "#e9ece2",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
